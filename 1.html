@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0">
+  <title>角色数值面板 · 多用户版</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: linear-gradient(145deg, #f5f7fa 0%, #e9edf5 100%);
+      font-family: 'Segoe UI', 'Roboto', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      padding: 24px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .app-container {
+      max-width: 1100px;
+      width: 100%;
+    }
+    /* 用户认证卡片 */
+    .auth-card {
+      background: white;
+      border-radius: 32px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.05);
+      border: 1px solid #e9eef2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .user-welcome {
+      font-weight: 600;
+      font-size: 1.2rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .auth-form {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .auth-form input {
+      border: 1px solid #dce3eb;
+      border-radius: 26px;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      background: #f8fafc;
+      outline: none;
+      min-width: 160px;
+    }
+    .auth-form input:focus {
+      border-color: #3b82f6;
+      background: white;
+    }
+    button {
+      background: #1e293b;
+      border: none;
+      color: white;
+      font-weight: 600;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #1e293b;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.1);
+      white-space: nowrap;
+    }
+    button:hover {
+      background: #0f172a;
+    }
+    .btn-outline {
+      background: white;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      box-shadow: none;
+    }
+    .btn-outline:hover {
+      background: #f8fafc;
+    }
+    .btn-small {
+      padding: 6px 16px;
+      font-size: 0.75rem;
+    }
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 500;
+      color: #1e293b;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h1 span {
+      background: #eef2ff;
+      padding: 4px 16px;
+      border-radius: 40px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #4f46e5;
+    }
+    .add-character-card {
+      background: white;
+      border-radius: 32px;
+      padding: 22px 24px;
+      margin-bottom: 28px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.05);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 18px;
+      border: 1px solid #e9eef2;
+    }
+    .char-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 2 1 200px;
+    }
+    .char-input-group label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #475569;
+      letter-spacing: 0.4px;
+      margin-left: 6px;
+    }
+    .char-input-group input {
+      border: 1px solid #dce3eb;
+      border-radius: 26px;
+      padding: 14px 20px;
+      font-size: 1rem;
+      font-weight: 500;
+      background: #f8fafc;
+      outline: none;
+    }
+    .value-input-row {
+      display: flex;
+      gap: 12px;
+      flex: 3 1 300px;
+      flex-wrap: wrap;
+    }
+    .mini-input {
+      flex: 1 1 100px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mini-input label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #64748b;
+      margin-left: 4px;
+    }
+    .mini-input input {
+      border: 1px solid #dce3eb;
+      border-radius: 22px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      background: white;
+      outline: none;
+    }
+    .characters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 22px;
+      margin-top: 12px;
+    }
+    .character-card {
+      background: white;
+      border-radius: 28px;
+      padding: 20px 20px 18px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.04);
+      border: 1px solid #edf2f7;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .character-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .character-name {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #0f172a;
+      background: #f1f5f9;
+      padding: 6px 18px;
+      border-radius: 30px;
+    }
+    .remove-char-btn {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 20px;
+    }
+    .remove-char-btn:hover {
+      color: #b91c1c;
+      background: #fee2e2;
+    }
+    .values-row {
+      display: flex;
+      gap: 16px;
+    }
+    .value-block {
+      flex: 1;
+      background: #f8fafc;
+      border-radius: 20px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .value-block.white-bg { background: #f1f5f9; }
+    .value-block.blue-bg { background: #eef2ff; }
+    .value-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+    }
+    .value-number {
+      font-size: 2rem;
+      font-weight: 500;
+      color: #0f172a;
+    }
+    .edit-value-input {
+      width: 100%;
+      border: 1px solid #d1d9e6;
+      border-radius: 18px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      text-align: center;
+      margin-top: 6px;
+    }
+    .apply-edit-btn {
+      background: #334155;
+      color: white;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 16px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .white-max-info {
+      font-size: 0.7rem;
+      color: #64748b;
+      margin-top: 4px;
+    }
+    .note-field input {
+      width: 100%;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+    }
+    .card-time {
+      font-size: 0.7rem;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .reset-timer-small {
+      background: white;
+      border: 1px solid #d1d9e6;
+      padding: 4px 12px;
+      font-size: 0.7rem;
+      border-radius: 16px;
+      cursor: pointer;
+    }
+    .empty-message {
+      color: #64748b;
+      font-style: italic;
+      padding: 20px;
+      text-align: center;
+      background: #f8fafc;
+      border-radius: 28px;
+    }
+    hr {
+      margin: 18px 0 8px;
+      border: 0.5px solid #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <!-- 用户认证区域 -->
+  <div id="authArea" class="auth-card">
+    <!-- 动态渲染登录/注册表单或已登录状态 -->
+  </div>
+
+  <!-- 主内容区域 (登录后可见) -->
+  <div id="mainContent" style="display: none;">
+    <h1>
+      🎭 角色数值面板
+      <span>白色每3h+15 · 上限840</span>
+    </h1>
+
+    <div class="add-character-card">
+      <div class="char-input-group">
+        <label>🧑 角色名字</label>
+        <input type="text" id="newCharName" placeholder="例如: 战士·阿尔法" autocomplete="off">
+      </div>
+      <div class="value-input-row">
+        <div class="mini-input">
+          <label>⬜ 白色</label>
+          <input type="number" id="newWhite" value="0" step="any" min="0">
+        </div>
+        <div class="mini-input">
+          <label>🔵 蓝色</label>
+          <input type="number" id="newBlue" value="0" step="any" min="0">
+        </div>
+      </div>
+      <button id="addCharacterBtn">+ 添加角色</button>
+    </div>
+
+    <div id="charactersContainer" class="characters-grid"></div>
+    <div id="emptyPlaceholder" class="empty-message" style="display: none;">
+      ✨ 还没有角色，在上方输入名字和数值开始登记吧。
+    </div>
+    <hr>
+    <div style="font-size:0.8rem; color:#64748b; display: flex; justify-content: space-between;">
+      <span>🕒 白色数值基于登记时间自动增长 · 修改数值自动重置计时</span>
+      <span>每个角色独立计时</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ---------- 用户系统 ----------
+    const USERS_STORAGE_KEY = 'app_users_db'; // 存储所有用户凭据
+    const CURRENT_USER_KEY = 'current_user';   // sessionStorage 当前登录用户名
+
+    const GROWTH_INTERVAL_MS = 3 * 60 * 60 * 1000;
+    const GROWTH_AMOUNT = 15;
+    const WHITE_MAX = 840;
+
+    // 获取所有用户数据 { username: { passwordHash, characters: [] } }
+    function getAllUsers() {
+      try {
+        const raw = localStorage.getItem(USERS_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveAllUsers(users) {
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+    }
+
+    // 简单哈希 (用于演示，非安全)
+    function hashPassword(password) {
+      return btoa(password + 'salt_key_2025');
+    }
+
+    // 注册新用户
+    function registerUser(username, password) {
+      const users = getAllUsers();
+      if (users[username]) {
+        return { success: false, message: '用户名已存在' };
+      }
+      users[username] = {
+        passwordHash: hashPassword(password),
+        characters: []
+      };
+      saveAllUsers(users);
+      return { success: true };
+    }
+
+    // 登录验证
+    function loginUser(username, password) {
+      const users = getAllUsers();
+      const user = users[username];
+      if (!user) {
+        return { success: false, message: '用户不存在' };
+      }
+      if (user.passwordHash !== hashPassword(password)) {
+        return { success: false, message: '密码错误' };
+      }
+      sessionStorage.setItem(CURRENT_USER_KEY, username);
+      return { success: true };
+    }
+
+    // 登出
+    function logout() {
+      sessionStorage.removeItem(CURRENT_USER_KEY);
+      renderAuthArea();
+      document.getElementById('mainContent').style.display = 'none';
+    }
+
+    // 获取当前登录用户名
+    function getCurrentUser() {
+      return sessionStorage.getItem(CURRENT_USER_KEY);
+    }
+
+    // 获取当前用户的角色数据
+    function getCurrentUserCharacters() {
+      const username = getCurrentUser();
+      if (!username) return [];
+      const users = getAllUsers();
+      return users[username]?.characters || [];
+    }
+
+    // 保存当前用户的角色数据
+    function saveCurrentUserCharacters(characters) {
+      const username = getCurrentUser();
+      if (!username) return;
+      const users = getAllUsers();
+      if (users[username]) {
+        users[username].characters = characters;
+        saveAllUsers(users);
+      }
+    }
+
+    // ---------- 角色逻辑 (基于当前用户) ----------
+    function generateId() {
+      return Date.now().toString(36) + Math.random().toString(36).substring(2, 6);
+    }
+
+    function computeCharacterWhite(character) {
+      if (!character.lastUpdateTimestamp) {
+        return { currentWhite: character.whiteBase, isGrowing: false };
+      }
+      const now = Date.now();
+      const lastTime = character.lastUpdateTimestamp;
+      if (lastTime > now) {
+        return { currentWhite: character.whiteBase, isGrowing: false };
+      }
+      const diffMs = now - lastTime;
+      const intervals = Math.floor(diffMs / GROWTH_INTERVAL_MS);
+      if (intervals <= 0) {
+        return { currentWhite: character.whiteBase, isGrowing: true, timeDiffMs: diffMs };
+      }
+      let newWhite = character.whiteBase + intervals * GROWTH_AMOUNT;
+      if (newWhite > WHITE_MAX) newWhite = WHITE_MAX;
+      return { currentWhite: newWhite, isGrowing: true, timeDiffMs: diffMs, intervals };
+    }
+
+    function fmtNum(val) {
+      if (typeof val !== 'number' || isNaN(val)) return '0';
+      return parseFloat(val.toFixed(4)).toString();
+    }
+
+    function formatDuration(sec) {
+      if (sec < 0) return '0秒';
+      const d = Math.floor(sec / 86400);
+      const h = Math.floor((sec % 86400) / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      let parts = [];
+      if (d > 0) parts.push(`${d}天`);
+      if (h > 0) parts.push(`${h}小时`);
+      if (m > 0) parts.push(`${m}分钟`);
+      if (parts.length === 0) parts.push(`${s}秒`);
+      return parts.join(' ');
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function updateCharacterValues(id, newWhite, newBlue) {
+      const characters = getCurrentUserCharacters();
+      const char = characters.find(c => c.id === id);
+      if (!char) return;
+      let w = parseFloat(newWhite);
+      let b = parseFloat(newBlue);
+      if (isNaN(w)) w = 0;
+      if (isNaN(b)) b = 0;
+      if (w > WHITE_MAX) w = WHITE_MAX;
+      if (w < 0) w = 0;
+      if (b < 0) b = 0;
+      char.whiteBase = w;
+      char.blue = b;
+      char.lastUpdateTimestamp = Date.now();
+      saveCurrentUserCharacters(characters);
+      renderCharacters();
+    }
+
+    function resetCharacterTimer(id) {
+      const characters = getCurrentUserCharacters();
+      const char = characters.find(c => c.id === id);
+      if (!char) return;
+      const { currentWhite } = computeCharacterWhite(char);
+      char.whiteBase = currentWhite > WHITE_MAX ? WHITE_MAX : currentWhite;
+      char.lastUpdateTimestamp = Date.now();
+      saveCurrentUserCharacters(characters);
+      renderCharacters();
+    }
+
+    function updateCharacterNote(id, noteText) {
+      const characters = getCurrentUserCharacters();
+      const char = characters.find(c => c.id === id);
+      if (char) {
+        char.note = noteText;
+        saveCurrentUserCharacters(characters);
+      }
+    }
+
+    function deleteCharacter(id) {
+      let characters = getCurrentUserCharacters();
+      characters = characters.filter(c => c.id !== id);
+      saveCurrentUserCharacters(characters);
+      renderCharacters();
+    }
+
+    function addCharacter(name, whiteVal, blueVal) {
+      if (!name.trim()) {
+        alert('请输入角色名字');
+        return;
+      }
+      let w = parseFloat(whiteVal);
+      let b = parseFloat(blueVal);
+      if (isNaN(w)) w = 0;
+      if (isNaN(b)) b = 0;
+      if (w > WHITE_MAX) w = WHITE_MAX;
+      if (w < 0) w = 0;
+      if (b < 0) b = 0;
+      const characters = getCurrentUserCharacters();
+      characters.push({
+        id: generateId(),
+        name: name.trim(),
+        whiteBase: w,
+        blue: b,
+        lastUpdateTimestamp: Date.now(),
+        note: ''
+      });
+      saveCurrentUserCharacters(characters);
+      renderCharacters();
+      document.getElementById('newCharName').value = '';
+      document.getElementById('newWhite').value = '0';
+      document.getElementById('newBlue').value = '0';
+    }
+
+    // 渲染角色卡片
+    function renderCharacters() {
+      const characters = getCurrentUserCharacters();
+      const container = document.getElementById('charactersContainer');
+      const placeholder = document.getElementById('emptyPlaceholder');
+      if (!characters.length) {
+        container.innerHTML = '';
+        placeholder.style.display = 'block';
+        return;
+      }
+      placeholder.style.display = 'none';
+      let html = '';
+      characters.forEach(char => {
+        const { currentWhite } = computeCharacterWhite(char);
+        const whiteDisplay = currentWhite;
+        const blueDisplay = char.blue;
+        const noteText = char.note || '';
+        let timeDesc = '未记录';
+        if (char.lastUpdateTimestamp) {
+          const secSince = Math.floor((Date.now() - char.lastUpdateTimestamp) / 1000);
+          timeDesc = secSince >= 0 ? formatDuration(secSince) + '前' : '时间异常';
+        }
+        const whiteAtMax = whiteDisplay >= WHITE_MAX;
+        html += `
+          <div class="character-card" data-character-id="${char.id}">
+            <div class="character-header">
+              <div class="character-name">👤 ${escapeHtml(char.name)}</div>
+              <button class="remove-char-btn" data-action="remove" data-id="${char.id}">✕</button>
+            </div>
+            <div class="values-row">
+              <div class="value-block white-bg">
+                <div class="value-label">⬜ 白色</div>
+                <div class="value-number">${fmtNum(whiteDisplay)}</div>
+                <input type="number" class="edit-value-input" id="white-edit-${char.id}" value="${fmtNum(whiteDisplay)}" step="any" min="0">
+                <button class="apply-edit-btn" data-action="updateWhite" data-id="${char.id}">✓ 更新白色</button>
+                <div class="white-max-info">${whiteAtMax ? '🔸 已达上限' : '每3h +15'}</div>
+              </div>
+              <div class="value-block blue-bg">
+                <div class="value-label">🔵 蓝色</div>
+                <div class="value-number">${fmtNum(blueDisplay)}</div>
+                <input type="number" class="edit-value-input" id="blue-edit-${char.id}" value="${fmtNum(blueDisplay)}" step="any" min="0">
+                <button class="apply-edit-btn" data-action="updateBlue" data-id="${char.id}">✓ 更新蓝色</button>
+                <div class="white-max-info">恒定</div>
+              </div>
+            </div>
+            <div class="note-field">
+              <input type="text" class="char-note-input" data-id="${char.id}" placeholder="✎ 备注..." value="${escapeHtml(noteText)}">
+            </div>
+            <div class="card-time">
+              <span>⏱ ${timeDesc}</span>
+              <button class="reset-timer-small" data-action="resetTimer" data-id="${char.id}">↺ 重置计时</button>
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+      bindCharacterEvents();
+    }
+
+    function bindCharacterEvents() {
+      document.querySelectorAll('.remove-char-btn').forEach(btn => {
+        btn.addEventListener('click', () => deleteCharacter(btn.dataset.id));
+      });
+      document.querySelectorAll('.reset-timer-small').forEach(btn => {
+        btn.addEventListener('click', () => resetCharacterTimer(btn.dataset.id));
+      });
+      document.querySelectorAll('.char-note-input').forEach(input => {
+        input.addEventListener('input', (e) => updateCharacterNote(input.dataset.id, input.value));
+      });
+      document.querySelectorAll('[data-action="updateWhite"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
+          const whiteInput = document.getElementById(`white-edit-${id}`);
+          const blueInput = document.getElementById(`blue-edit-${id}`);
+          updateCharacterValues(id, whiteInput.value, blueInput ? blueInput.value : null);
+        });
+      });
+      document.querySelectorAll('[data-action="updateBlue"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
+          const whiteInput = document.getElementById(`white-edit-${id}`);
+          const blueInput = document.getElementById(`blue-edit-${id}`);
+          updateCharacterValues(id, whiteInput ? whiteInput.value : null, blueInput.value);
+        });
+      });
+      document.querySelectorAll('.edit-value-input').forEach(input => {
+        input.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const id = input.id.includes('white-edit') ? input.id.replace('white-edit-','') : input.id.replace('blue-edit-','');
+            const whiteField = document.getElementById(`white-edit-${id}`);
+            const blueField = document.getElementById(`blue-edit-${id}`);
+            if (input.id.startsWith('white-edit')) {
+              updateCharacterValues(id, whiteField.value, blueField ? blueField.value : null);
+            } else {
+              updateCharacterValues(id, whiteField ? whiteField.value : null, blueField.value);
+            }
+          }
+        });
+      });
+    }
+
+    // ---------- 认证界面渲染 ----------
+    function renderAuthArea() {
+      const authArea = document.getElementById('authArea');
+      const currentUser = getCurrentUser();
+      if (currentUser) {
+        authArea.innerHTML = `
+          <div class="user-welcome">
+            👋 欢迎，<strong>${escapeHtml(currentUser)}</strong>
+          </div>
+          <button id="logoutBtn" class="btn-outline">🚪 退出登录</button>
+        `;
+        document.getElementById('logoutBtn').addEventListener('click', logout);
+        document.getElementById('mainContent').style.display = 'block';
+        renderCharacters();
+      } else {
+        authArea.innerHTML = `
+          <div style="font-weight:600; color:#1e293b;">🔐 登录或注册</div>
+          <div class="auth-form">
+            <input type="text" id="authUsername" placeholder="用户名" autocomplete="off">
+            <input type="password" id="authPassword" placeholder="密码">
+            <button id="loginBtn">登录</button>
+            <button id="registerBtn" class="btn-outline">注册</button>
+          </div>
+        `;
+        document.getElementById('mainContent').style.display = 'none';
+        document.getElementById('loginBtn').addEventListener('click', () => {
+          const username = document.getElementById('authUsername').value.trim();
+          const password = document.getElementById('authPassword').value;
+          if (!username || !password) return alert('请输入用户名和密码');
+          const result = loginUser(username, password);
+          if (result.success) {
+            renderAuthArea();
+          } else {
+            alert(result.message);
+          }
+        });
+        document.getElementById('registerBtn').addEventListener('click', () => {
+          const username = document.getElementById('authUsername').value.trim();
+          const password = document.getElementById('authPassword').value;
+          if (!username || !password) return alert('请输入用户名和密码');
+          if (password.length < 3) return alert('密码至少3位');
+          const result = registerUser(username, password);
+          if (result.success) {
+            alert('注册成功，请登录');
+          } else {
+            alert(result.message);
+          }
+        });
+        // 回车登录
+        document.getElementById('authPassword').addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') document.getElementById('loginBtn').click();
+        });
+      }
+    }
+
+    // 添加角色按钮事件
+    document.getElementById('addCharacterBtn').addEventListener('click', () => {
+      addCharacter(
+        document.getElementById('newCharName').value,
+        document.getElementById('newWhite').value,
+        document.getElementById('newBlue').value
+      );
+    });
+    ['newCharName','newWhite','newBlue'].forEach(id => {
+      document.getElementById(id).addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('addCharacterBtn').click();
+        }
+      });
+    });
+
+    // 定时刷新与同步
+    setInterval(() => {
+      if (getCurrentUser()) renderCharacters();
+    }, 30000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && getCurrentUser()) renderCharacters();
+    });
+    window.addEventListener('storage', (e) => {
+      if (e.key === USERS_STORAGE_KEY && getCurrentUser()) {
+        renderCharacters();
+      }
+    });
+
+    // 初始渲染
+    renderAuthArea();
+  })();
+</script>
+</body>
+</html>
